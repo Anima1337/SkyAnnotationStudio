@@ -190,6 +190,8 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 - Added an explicit `#engine v8` directive so PixInsight 1.9.4+ builds that no longer ship the legacy SpiderMonkey (`sm`) JavaScript engine launch the script with the V8 runtime.
 - Removed the legacy `pjsr/Sizer.jsh` include and switched the dialog layout to PixInsight's native `Sizer` constructor to avoid V8 redeclaration errors such as `Identifier 'HorizontalSizer' has already been declared` when reopening the script.
 - Ported the main dialog to V8 class-style inheritance so PixInsight no longer raises `The 'Dialog' class constructor cannot be invoked without 'new'`.
+- Replaced `VectorGraphics` usage with PixInsight's available `Graphics` drawing class to fix V8 builds where `VectorGraphics` is not exposed as a global constructor.
+- Added a central null-safety layer for PixInsight object lookups so V8 builds that return real `null` values instead of legacy null objects do not fail with `.isNull` property errors during final output creation.
 
 ### 1.2.8
 
