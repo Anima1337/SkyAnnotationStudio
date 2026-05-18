@@ -185,6 +185,10 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
 
+### 1.2.9
+
+- Added an explicit `#engine v8` directive so PixInsight 1.9.4+ builds that no longer ship the legacy SpiderMonkey (`sm`) JavaScript engine launch the script with the V8 runtime.
+
 ### 1.2.8
 
 - Fixed `Sort by > Object class / colour` so the object order follows the same class order shown in the final-image colour legend.
