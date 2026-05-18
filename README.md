@@ -185,13 +185,11 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
 
-### 1.3.0
-
-- Removed the legacy `pjsr/Sizer.jsh` include and switched the dialog layout to PixInsight's native `Sizer` constructor to avoid V8 redeclaration errors such as `Identifier 'HorizontalSizer' has already been declared` when reopening the script.
-
 ### 1.2.9
 
 - Added an explicit `#engine v8` directive so PixInsight 1.9.4+ builds that no longer ship the legacy SpiderMonkey (`sm`) JavaScript engine launch the script with the V8 runtime.
+- Removed the legacy `pjsr/Sizer.jsh` include and switched the dialog layout to PixInsight's native `Sizer` constructor to avoid V8 redeclaration errors such as `Identifier 'HorizontalSizer' has already been declared` when reopening the script.
+- Ported the main dialog to V8 class-style inheritance so PixInsight no longer raises `The 'Dialog' class constructor cannot be invoked without 'new'`.
 
 ### 1.2.8
 
