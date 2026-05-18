@@ -1,15 +1,18 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <xri version="1.0">
-   <description>
-      <p>Sky Annotation Studio update repository.</p>
-   </description>
-   <platform os="all" arch="noarch" version="1.9.4:9.9.9">
-      <package fileName="SkyAnnotationStudio-1.2.9.zip" sha1="ecefc5debd3b991d5c423d11c6b14b960f3f9213" type="script" releaseDate="20260518">
-         <title>Sky Annotation Studio</title>
-         <description>
-            <p>Native PixInsight script for SIMBAD-based galaxy annotation and preview generation.</p>
-         </description>
-      </package>
-   </platform>
+  <description>
+    <p>Sky Annotation Studio update repository.</p>
+  </description>
+
+  <platform os="all" arch="noarch" version="1.9.4:9.9.9">
+    <package fileName="SkyAnnotationStudio-1.2.9.zip"
+             sha1="0a0cbe59a01d8f42d6ae5861e6dcbbf0e88c31f5"
+             type="script"
+             releaseDate="20260518">
+      <title>Sky Annotation Studio</title>
+      <description>
+        <p>Native PixInsight script for SIMBAD-based galaxy annotation and preview generation.</p>
+      </description>
+    </package>
+  </platform>
 </xri>
-<Signature developerId="coldt_astrophotography" timestamp="2026-05-18T17:32:41.743Z" encoding="Base64">5QFTXU7NSP5HNTWqj6LkRKOnPU0xZEEKwW9QpGxXRAprvAl07ucfom8m2c71qap8tTSBCAEbxj5Wqib/e+VjBw==</Signature>
