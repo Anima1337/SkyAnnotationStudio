@@ -4,7 +4,7 @@
       <p>Sky Annotation Studio update repository.</p>
    </description>
    <platform os="all" arch="noarch" version="1.9.4:9.9.9">
-      <package fileName="SkyAnnotationStudio-1.3.0.zip" sha1="d76f258d669a4e9240948d351e8c97ad4b011a43" type="script" releaseDate="20260519">
+      <package fileName="SkyAnnotationStudio-1.3.0.zip" sha1="9cbf8228bcdf6d29a42736fe5e8a2f3b10c06dbe" type="script" releaseDate="20260519">
          <title>Sky Annotation Studio</title>
          <description>
             <p>Native PixInsight script for SIMBAD-based galaxy annotation and preview generation.</p>
@@ -12,4 +12,4 @@
       </package>
    </platform>
 </xri>
-<Signature developerId="coldt_astrophotography" timestamp="2026-05-19T17:09:05.286Z" encoding="Base64">Y2CqwigO3cLwTmAvcNC8fvqa5m/J7Tje/pXvzbMITJqMExU+v1PYYssxDVZtNobfzJiYmZ6oQzRGtKFW9AwyDw==</Signature>
+<Signature developerId="coldt_astrophotography" timestamp="2026-05-19T19:11:45.603Z" encoding="Base64">bSBxD5sB+MljKdI+pWOCh0e989ZNgdGVFqakO6tL84RlhJTJJE8K8HeFRkz1E0hkg9+e7jeTxo9Vqg+BUg5VAw==</Signature>

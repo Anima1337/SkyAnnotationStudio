@@ -73,19 +73,20 @@ For most images, the defaults are a good starting point.
 | `Preview label alignment` | Chooses whether preview-grid numbers and object names are drawn left-aligned or centred below each crop. |
 | `Object type` | Controls the SIMBAD object family. Use `Galaxies only` for the normal workflow, `Galaxies, quasars off` to suppress QSO/blazar-like entries, `Known galaxies priority` to avoid survey-only candidates, or `Stars only` for stellar fields. |
 | `Catalogue priority` | Chooses which catalogue aliases win during naming and duplicate handling. Prefer Messier, prefer NGC/IC, favour known catalogues, or hide Gaia entries when a stronger duplicate is nearby. |
-| `Experimental SIMBAD size crops` | Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. |
+| `Spatial balancing` | Advanced control. When enabled, the final preview selection is distributed across the image before `Max rows` is applied, so one dense corner cannot consume the whole output. Enabled by default. |
+| `Experimental SIMBAD size crops` | Advanced control. Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. Enabled by default, but experimental because catalogue dimensions are incomplete and heterogeneous. |
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
-| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When there are more valid objects than this limit, the script spatially balances the selected objects across the image before applying the final limit. |
+| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When advanced `Spatial balancing` is enabled and there are more valid objects than this limit, the script distributes selected objects across the image before applying the final limit. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
 | `Top 5 object notes` | Adds a compact educational notes footer for the most prominent selected objects. Known showcase targets use built-in human-readable descriptions where available; other objects fall back to catalogue, size, redshift, and visibility context. |
 | `Highlight showcase objects` | Draws stronger boxes/labels for the first five output objects. |
 | `Colour-code object classes` | Uses different annotation colours for object families and adds a legend to the final image. Yellow is the main target, orange is Messier/NGC/IC, purple is quasar/AGN-like, green is Gaia/stellar catalogue, and deep blue is other galaxy/survey objects. |
-| `Show advanced controls` | Reveals manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, and auto-title controls. |
-| `Show log` | Shows or hides the detailed run log in the script dialog. The PixInsight Process Console still receives the same messages either way. |
+| `Show advanced controls` | Reveals spatial balancing, experimental SIMBAD size crops, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
+| `Show log` | Advanced control. Shows or hides the detailed run log in the script dialog. The PixInsight Process Console still receives the same messages either way. |
 | `Reset to defaults` | Restores the default settings. |
 
 ## Output Modes
@@ -147,7 +148,8 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 - If labels clutter the overview, use `Numbers` label mode.
 - Save your favourite processing setup into one of the preset slots when a workflow feels right.
 - Type a new preset name before clicking `Save preset` to create a custom setup instead of overwriting a built-in slot.
-- Enable `Experimental SIMBAD size crops` when large or elongated galaxies are being cropped too tightly.
+- Leave advanced `Spatial balancing` enabled for wide fields or crowded survey frames where one dense area would otherwise dominate the output.
+- Use advanced `Experimental SIMBAD size crops` when large or elongated galaxies are being cropped too tightly.
 - Use `Top 5 object notes` for educational/shareable outputs, but leave it off for cleaner pure annotation plates.
 - Use advanced manual curation when the automatic filters leave a few false positives that only a human eye can judge.
 - Use `Label length > Full` when preparing outputs where complete object names matter more than compact spacing.
@@ -162,7 +164,7 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 - Use `Visibility filter > Strict` if too many blank-looking previews remain.
 - Use `Visibility filter > Permissive` or `Off` if the script removes faint objects you still want to inspect.
 - Use `Start auto-review` in the advanced controls to step through previews hands-free while manually toggling obvious false positives. The minimum delay is `150 ms`; if the UI feels strained, raise the delay to `300-800 ms`.
-- Disable `Show log` if you want a smaller script window, or enable it when you want detailed diagnostics after a run.
+- Disable advanced `Show log` if you want a smaller script window, or enable it when you want detailed diagnostics after a run.
 
 ## How It Works
 
@@ -188,7 +190,10 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 ### 1.3.0
 
 - Added spatially balanced final object selection before the `Max rows` limit is applied, so one dense region cannot consume the entire output quota while the rest of the image is left under-represented.
+- Made spatial balancing an advanced option, enabled by default, so users can switch back to the older pure-priority selection behaviour when desired.
+- Moved `Experimental SIMBAD size crops` and `Show log` into the advanced controls section; SIMBAD size crops are now enabled by default.
 - Preserved catalogue priority and main-target priority inside each spatial region, keeping existing naming and selection behaviour deterministic.
+- Extended spatial balancing into crop validation, preview-candidate selection, and the post-visibility-filter final selection so dense regions are not able to re-dominate later pipeline stages.
 - Improved SIMBAD-size crop handling for large or elongated galaxies by protecting size-aware crops from being over-shrunk by overlap handling and by clamping edge crops safely inside the image.
 - Tightened `Visibility filter > Strict` so bright stars near crop edges are less likely to validate an otherwise empty catalogue hit.
 - Added concise diagnostics for spatial balancing and notable SIMBAD-size crop decisions.
