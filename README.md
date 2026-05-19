@@ -73,12 +73,12 @@ For most images, the defaults are a good starting point.
 | `Preview label alignment` | Chooses whether preview-grid numbers and object names are drawn left-aligned or centred below each crop. |
 | `Object type` | Controls the SIMBAD object family. Use `Galaxies only` for the normal workflow, `Galaxies, quasars off` to suppress QSO/blazar-like entries, `Known galaxies priority` to avoid survey-only candidates, or `Stars only` for stellar fields. |
 | `Catalogue priority` | Chooses which catalogue aliases win during naming and duplicate handling. Prefer Messier, prefer NGC/IC, favour known catalogues, or hide Gaia entries when a stronger duplicate is nearby. |
-| `Spatial balancing` | Advanced control. When enabled, the final preview selection is distributed across the image before `Max rows` is applied, so one dense corner cannot consume the whole output. Enabled by default. |
+| `Spatial balancing` | Advanced control. When enabled, the final preview selection is distributed across the image with a per-cell cap, so one dense corner cannot consume the whole output even when the total result count is below `Max rows`. Enabled by default. |
 | `Experimental SIMBAD size crops` | Advanced control. Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. Enabled by default, but experimental because catalogue dimensions are incomplete and heterogeneous. |
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
-| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When advanced `Spatial balancing` is enabled and there are more valid objects than this limit, the script distributes selected objects across the image before applying the final limit. |
+| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When advanced `Spatial balancing` is enabled, dense image cells are capped before this limit is applied, so the final output can be lower than `Max rows` if one region dominates the catalogue hits. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
@@ -191,6 +191,7 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 
 - Added spatially balanced final object selection before the `Max rows` limit is applied, so one dense region cannot consume the entire output quota while the rest of the image is left under-represented.
 - Made spatial balancing an advanced option, enabled by default, so users can switch back to the older pure-priority selection behaviour when desired.
+- Strengthened spatial balancing with a per-cell cap that is applied even when the visible candidate count is below `Max rows`, preventing dense corners from dominating under-limit result sets.
 - Moved `Experimental SIMBAD size crops` and `Show log` into the advanced controls section; SIMBAD size crops are now enabled by default.
 - Preserved catalogue priority and main-target priority inside each spatial region, keeping existing naming and selection behaviour deterministic.
 - Extended spatial balancing into crop validation, preview-candidate selection, and the post-visibility-filter final selection so dense regions are not able to re-dominate later pipeline stages.
