@@ -77,7 +77,7 @@ For most images, the defaults are a good starting point.
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
-| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. |
+| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When there are more valid objects than this limit, the script spatially balances the selected objects across the image before applying the final limit. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
@@ -184,6 +184,14 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 ## Changelog
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
+
+### 1.3.0
+
+- Added spatially balanced final object selection before the `Max rows` limit is applied, so one dense region cannot consume the entire output quota while the rest of the image is left under-represented.
+- Preserved catalogue priority and main-target priority inside each spatial region, keeping existing naming and selection behaviour deterministic.
+- Improved SIMBAD-size crop handling for large or elongated galaxies by protecting size-aware crops from being over-shrunk by overlap handling and by clamping edge crops safely inside the image.
+- Tightened `Visibility filter > Strict` so bright stars near crop edges are less likely to validate an otherwise empty catalogue hit.
+- Added concise diagnostics for spatial balancing and notable SIMBAD-size crop decisions.
 
 ### 1.2.9
 
