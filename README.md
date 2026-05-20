@@ -73,12 +73,12 @@ For most images, the defaults are a good starting point.
 | `Preview label alignment` | Chooses whether preview-grid numbers and object names are drawn left-aligned or centred below each crop. |
 | `Object type` | Controls the SIMBAD object family. Use `Galaxies only` for the normal workflow, `Galaxies, quasars off` to suppress QSO/blazar-like entries, `Known galaxies priority` to avoid survey-only candidates, or `Stars only` for stellar fields. |
 | `Catalogue priority` | Chooses which catalogue aliases win during naming and duplicate handling. Prefer Messier, prefer NGC/IC, favour known catalogues, or hide Gaia entries when a stronger duplicate is nearby. |
-| `Spatial balancing` | Advanced control. When enabled, the final preview selection is distributed across the image with a per-cell cap, so one dense corner cannot consume the whole output even when the total result count is below `Max rows`. Enabled by default. |
+| `Spatial balancing` | Advanced control. When enabled, the preview selection is distributed across the image with a grid-based round-robin pass, so one dense corner cannot consume the whole output. Enabled by default. |
 | `Experimental SIMBAD size crops` | Advanced control. Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. Enabled by default, but experimental because catalogue dimensions are incomplete and heterogeneous. |
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
-| `Max rows` | Maximum number of preview objects kept after filtering. Higher values go deeper, but can include more faint or ambiguous objects. When advanced `Spatial balancing` is enabled, dense image cells are capped before this limit is applied, so the final output can be lower than `Max rows` if one region dominates the catalogue hits. |
+| `Max rows` | Maximum number of preview objects kept after filtering. This is a cap, not a target: if fewer objects survive catalogue, crop, and visibility filtering, the script keeps the valid set instead of inventing extra entries. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
@@ -165,12 +165,17 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 - Use `Visibility filter > Permissive` or `Off` if the script removes faint objects you still want to inspect.
 - Use `Start auto-review` in the advanced controls to step through previews hands-free while manually toggling obvious false positives. The minimum delay is `150 ms`; if the UI feels strained, raise the delay to `300-800 ms`.
 - Disable advanced `Show log` if you want a smaller script window, or enable it when you want detailed diagnostics after a run.
+- For very crowded cluster fields such as Abell regions, keep `Spatial balancing` enabled and prefer `Sort by > Visible size` or `Image contrast` if you want the most obvious galaxies to dominate the output instead of catalogue order.
 
 ## How It Works
 
 Sky Annotation Studio reads the astrometric solution from your image, queries SIMBAD for objects in the field, filters for galaxy-like objects, removes many duplicate aliases, and projects the catalogue coordinates back onto your image.
 
 It then creates crop boxes, removes very low-contrast preview crops, and renders the final annotated overview and preview grid.
+
+Before expensive preview rendering, candidates are now ranked by likely practical visibility. The main object stays first, then objects with larger SIMBAD angular dimensions and stronger catalogue classes are favoured. This prevents high-row fields from spending most of their output quota on the first faint catalogue entries returned by SIMBAD.
+
+When spatial balancing is enabled, the script also divides the image into a grid and selects candidates round-robin from occupied cells. Existing catalogue priority is preserved inside each cell, but dense regions cannot take every slot before other parts of the frame are represented. If `Max rows` is much higher than the number of valid objects, this balancing cap relaxes so all valid objects can still be kept.
 
 The filtering is intentionally conservative. The script tries to remove obvious blank or duplicate previews while keeping scientifically interesting objects.
 
@@ -186,6 +191,14 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 ## Changelog
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
+
+### 1.3.1
+
+- Changed pre-render candidate selection so `Max rows` is filled from the most likely visible/prominent objects first instead of simply following early catalogue order.
+- Strengthened spatial balancing with a finer image grid and stricter per-cell selection pass, while relaxing the cap when `Max rows` is larger than the valid candidate set so high limits can keep all valid objects.
+- Reworked preview crop generation to render the source image once and crop directly from that bitmap, avoiding thousands of temporary PixInsight previews on dense fields and improving high-row runtime behaviour.
+- Tightened `Visibility filter > Strict` so even strong catalogue objects must show image evidence, reducing cases where bright corner stars keep otherwise empty crops.
+- Added clearer README guidance explaining that `Max rows` is a cap, not a guaranteed target, and how spatial balancing behaves in crowded cluster fields.
 
 ### 1.3.0
 
