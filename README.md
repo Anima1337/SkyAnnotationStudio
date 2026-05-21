@@ -175,7 +175,7 @@ It then creates crop boxes, removes very low-contrast preview crops, and renders
 
 Before expensive preview rendering, candidates are now ranked by likely practical visibility. The main object stays first, then objects with larger SIMBAD angular dimensions and stronger catalogue classes are favoured. This prevents high-row fields from spending most of their output quota on the first faint catalogue entries returned by SIMBAD.
 
-When spatial balancing is enabled, the script also divides the image into a grid and selects candidates round-robin from occupied cells. Existing catalogue priority is preserved inside each cell, but dense regions cannot take every slot before other parts of the frame are represented. If `Max rows` is much higher than the number of valid objects, this balancing cap relaxes so all valid objects can still be kept.
+When spatial balancing is enabled, the script also divides the image into a grid and selects candidates from occupied cells. Existing catalogue priority is preserved inside each cell, but dense regions cannot take every slot before other parts of the frame are represented. Spatial balancing is non-destructive: if `Max rows` is higher than the number of valid objects, all valid objects are kept and balancing only affects ordering. If `Max rows` is lower, the script uses adaptive per-region quotas and refill logic after visibility filtering.
 
 The filtering is intentionally conservative. The script tries to remove obvious blank or duplicate previews while keeping scientifically interesting objects.
 
@@ -191,6 +191,24 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 ## Changelog
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
+
+### 1.3.3
+
+- Fixed spatial balancing so it no longer discards valid objects when `Max rows` is higher than the valid candidate count. In that case every valid object is kept and balancing only changes ordering.
+- Reworked balanced selection to use adaptive region quotas only when the valid pool is larger than `Max rows`, with refill after visibility filtering so rejected crops do not leave unused output capacity.
+- Added clearer spatial-selection diagnostics: valid objects before spatial selection, `Max rows`, occupied cells, per-cell quota range, selected candidates, visibility removals, refill count, and final object count.
+- Kept catalogue priority and main-target priority inside each spatial region, preserving deterministic naming and ordering behaviour.
+- Rebuilt the repository ZIP writer to store POSIX `/` paths plus Unix permissions: directories are `0755` and script files are `0644`, fixing macOS PixInsight updater extraction failures caused by non-executable directory entries.
+- Removed SIMBAD server-side major-axis sorting from dense TAP cone queries. Local ranking is used instead because SIMBAD can reject large sorted queries with HTTP 400.
+
+### 1.3.2
+
+- First pass at repository ZIP path normalisation for cross-platform PixInsight extraction.
+- Expanded dense-field SIMBAD candidate retrieval and ordered the working set by available SIMBAD major-axis data before local filtering, reducing early server-row-order bias in crowded galaxy clusters.
+- Increased SIMBAD alias query chunk size to reduce many small network requests on dense fields.
+- Reworked spatial balancing to use a deliberately coarse coverage grid. Dense cluster regions can span many fine cells, so the coarser grid prevents one physical region from consuming most of the `Max rows` quota.
+- Added diagnostic spatial distribution logs after coordinate conversion, after filtering/deduplication, after crop validation, and after final selection.
+- Preserved Classic behaviour: disabling `Spatial balancing` keeps the older pure-priority ordering path.
 
 ### 1.3.1
 
