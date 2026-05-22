@@ -192,6 +192,16 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
 
+### 1.3.4
+
+- Changed Spatially Balanced mode to query SIMBAD in spatial image tiles, reducing early server row-order bias where dense catalogue regions could consume the candidate pool before local balancing.
+- Reworked final spatial selection to guarantee occupied-region coverage first, then fill remaining `Max rows` capacity with deterministic round-robin selection across image cells.
+- Kept Classic mode on the original single-cone/catalogue-priority path while applying the new tiled query and coverage-first selection only when `Spatial balancing` is enabled.
+- Improved crop validation in Spatially Balanced mode by clamping edge-crossing crops safely inside the image instead of rejecting useful edge-near galaxies.
+- Added per-cell spatial diagnostics after coordinate conversion, filtering/deduplication, crop validation, visibility filtering, final spatial selection, and actual rendering.
+- Confirmed overview annotations and preview-grid tiles are generated from the same final selected object list, so output sorting affects display order only and cannot change which objects are rendered.
+- Renamed the update package to `Sky-Annotation-Studio-1.3.4.zip` so PixInsight updater/cache diagnostics are easier to identify while preserving the install path `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js`.
+
 ### 1.3.3
 
 - Fixed spatial balancing so it no longer discards valid objects when `Max rows` is higher than the valid candidate count. In that case every valid object is kept and balancing only changes ordering.
