@@ -86,7 +86,8 @@ For most images, the defaults are a good starting point.
 | `Top 5 object notes` | Adds a compact educational notes footer for the most prominent selected objects. Known showcase targets use built-in human-readable descriptions where available; other objects fall back to catalogue, size, redshift, and visibility context. |
 | `Highlight showcase objects` | Draws stronger boxes/labels for the first five output objects. |
 | `Colour-code object classes` | Uses different annotation colours for object families and adds a legend to the final image. Yellow is the main target, orange is Messier/NGC/IC, purple is quasar/AGN-like, green is Gaia/stellar catalogue, and deep blue is other galaxy/survey objects. |
-| `Show advanced controls` | Reveals spatial balancing, validation fill, experimental SIMBAD size crops, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
+| `Show advanced controls` | Reveals spatial balancing, validation fill, experimental SIMBAD size crops, debug probe, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
+| `Debug probe` | Advanced diagnostic. Enter source-image pixel pairs such as `8284,166; 4740,1675` to log nearby SIMBAD candidates and the pipeline stage where they were kept or removed. |
 | `Show log` | Advanced control. Shows or hides the detailed run log in the script dialog. The PixInsight Process Console still receives the same messages either way. |
 | `Reset to defaults` | Restores the default settings. |
 
@@ -201,7 +202,10 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 - Added advanced `Fill validation gaps`, enabled by default, so Spatially Balanced mode can refill unused `Max rows` capacity from candidates rejected only by the strict duplicate/overlap crop pass.
 - Raised the `Max rows` control ceiling from 5,000 to 25,000 and expanded the SIMBAD working-set cap for high-row Spatially Balanced runs.
 - Rendered large preview grids directly at final composite width instead of scaling the completed grid bitmap, reducing pixelated high-row labels and avoiding oversized intermediate grid bitmaps.
+- Medium-sized preview grids now choose as many full-size columns as fit in the available overview width instead of staying near a square `sqrt(N)` layout with unused side space.
 - Auto-truncated preview-grid object names to the measured tile width in compact high-row layouts and added a log message explaining when labels were shortened.
+- Added baseline-safe preview-grid label bands so object names do not intrude into the coloured crop boxes at compact high-row tile sizes.
+- Added advanced `Debug probe` diagnostics for entered source-image pixel coordinates, reporting nearby candidates and whether each was filtered, deduplicated, crop-rejected, visibility-rejected, spatially removed, or rendered.
 - Reworked final spatial selection to guarantee occupied-region coverage first, then fill remaining `Max rows` capacity with deterministic round-robin selection across image cells.
 - Kept Classic mode on the original single-cone/catalogue-priority path while applying the new tiled query and coverage-first selection only when `Spatial balancing` is enabled.
 - Improved crop validation in Spatially Balanced mode by clamping edge-crossing crops safely inside the image instead of rejecting useful edge-near galaxies.
