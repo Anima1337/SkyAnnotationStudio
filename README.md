@@ -74,18 +74,19 @@ For most images, the defaults are a good starting point.
 | `Object type` | Controls the SIMBAD object family. Use `Galaxies only` for the normal workflow, `Galaxies, quasars off` to suppress QSO/blazar-like entries, `Known galaxies priority` to avoid survey-only candidates, or `Stars only` for stellar fields. |
 | `Catalogue priority` | Chooses which catalogue aliases win during naming and duplicate handling. Prefer Messier, prefer NGC/IC, favour known catalogues, or hide Gaia entries when a stronger duplicate is nearby. |
 | `Spatial balancing` | Advanced control. When enabled, the preview selection is distributed across the image with a grid-based round-robin pass, so one dense corner cannot consume the whole output. Enabled by default. |
+| `Fill validation gaps` | Advanced control. When Spatial balancing is enabled and strict crop/duplicate validation leaves unused `Max rows` capacity, the script refills from remaining candidates with a relaxed exact-overlap guard. Enabled by default. |
 | `Experimental SIMBAD size crops` | Advanced control. Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. Enabled by default, but experimental because catalogue dimensions are incomplete and heterogeneous. |
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
-| `Max rows` | Maximum number of preview objects kept after filtering. This is a cap, not a target: if fewer objects survive catalogue, crop, and visibility filtering, the script keeps the valid set instead of inventing extra entries. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
+| `Max rows` | Maximum number of preview objects kept after filtering, up to 25,000. This is a cap, not a target: if fewer objects survive catalogue and visibility filtering, the script keeps the valid set instead of inventing extra entries. With Spatial balancing and `Fill validation gaps` enabled, unused capacity after strict crop/duplicate validation is refilled from remaining candidates. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
 | `Top 5 object notes` | Adds a compact educational notes footer for the most prominent selected objects. Known showcase targets use built-in human-readable descriptions where available; other objects fall back to catalogue, size, redshift, and visibility context. |
 | `Highlight showcase objects` | Draws stronger boxes/labels for the first five output objects. |
 | `Colour-code object classes` | Uses different annotation colours for object families and adds a legend to the final image. Yellow is the main target, orange is Messier/NGC/IC, purple is quasar/AGN-like, green is Gaia/stellar catalogue, and deep blue is other galaxy/survey objects. |
-| `Show advanced controls` | Reveals spatial balancing, experimental SIMBAD size crops, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
+| `Show advanced controls` | Reveals spatial balancing, validation fill, experimental SIMBAD size crops, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
 | `Show log` | Advanced control. Shows or hides the detailed run log in the script dialog. The PixInsight Process Console still receives the same messages either way. |
 | `Reset to defaults` | Restores the default settings. |
 
@@ -175,7 +176,7 @@ It then creates crop boxes, removes very low-contrast preview crops, and renders
 
 Before expensive preview rendering, candidates are now ranked by likely practical visibility. The main object stays first, then objects with larger SIMBAD angular dimensions and stronger catalogue classes are favoured. This prevents high-row fields from spending most of their output quota on the first faint catalogue entries returned by SIMBAD.
 
-When spatial balancing is enabled, the script also divides the image into a grid and selects candidates from occupied cells. Existing catalogue priority is preserved inside each cell, but dense regions cannot take every slot before other parts of the frame are represented. Spatial balancing is non-destructive: if `Max rows` is higher than the number of valid objects, all valid objects are kept and balancing only affects ordering. If `Max rows` is lower, the script uses adaptive per-region quotas and refill logic after visibility filtering.
+When spatial balancing is enabled, the script also divides the image into a grid and selects candidates from occupied cells. Existing catalogue priority is preserved inside each cell, but dense regions cannot take every slot before other parts of the frame are represented. Spatial balancing is non-destructive: if `Max rows` is higher than the number of valid objects, all valid objects are kept and balancing only affects ordering. With advanced `Fill validation gaps` enabled, a second crop-validation pass refills unused capacity from remaining candidates after the first strict duplicate/overlap pass. If `Max rows` is lower, the script uses adaptive per-region quotas and refill logic after visibility filtering.
 
 The filtering is intentionally conservative. The script tries to remove obvious blank or duplicate previews while keeping scientifically interesting objects.
 
@@ -195,12 +196,17 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 ### 1.3.4
 
 - Changed Spatially Balanced mode to query SIMBAD in spatial image tiles, reducing early server row-order bias where dense catalogue regions could consume the candidate pool before local balancing.
+- Spatially Balanced mode now preserves projected SIMBAD galaxy-type candidates that do not match the default catalogue-prefix list as low-priority `SIMBAD` objects, reducing missed visible galaxies in sparse frame regions.
+- Added recognition for `PGC` identifiers and uses them as normal low-priority galaxy catalogue candidates when present in SIMBAD aliases.
+- Added advanced `Fill validation gaps`, enabled by default, so Spatially Balanced mode can refill unused `Max rows` capacity from candidates rejected only by the strict duplicate/overlap crop pass.
+- Raised the `Max rows` control ceiling from 5,000 to 25,000 and expanded the SIMBAD working-set cap for high-row Spatially Balanced runs.
 - Reworked final spatial selection to guarantee occupied-region coverage first, then fill remaining `Max rows` capacity with deterministic round-robin selection across image cells.
 - Kept Classic mode on the original single-cone/catalogue-priority path while applying the new tiled query and coverage-first selection only when `Spatial balancing` is enabled.
 - Improved crop validation in Spatially Balanced mode by clamping edge-crossing crops safely inside the image instead of rejecting useful edge-near galaxies.
-- Added per-cell spatial diagnostics after coordinate conversion, filtering/deduplication, crop validation, visibility filtering, final spatial selection, and actual rendering.
+- Added per-cell spatial diagnostics after true coordinate conversion, catalogue/type filtering, filtering/deduplication, crop validation, visibility filtering, final spatial selection, and actual rendering.
+- Added catalogue/type filtering diagnostics and catalogue-type summaries to show whether candidates were lost because of object type, catalogue/name filtering, deduplication, crop validation, visibility filtering, or final rendering.
 - Confirmed overview annotations and preview-grid tiles are generated from the same final selected object list, so output sorting affects display order only and cannot change which objects are rendered.
-- Renamed the update package to `Sky-Annotation-Studio-1.3.4.zip` so PixInsight updater/cache diagnostics are easier to identify while preserving the install path `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js`.
+- Kept the update package filename aligned with the script name as `SkyAnnotationStudio-1.3.4.zip` while preserving the install path `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js`.
 
 ### 1.3.3
 
