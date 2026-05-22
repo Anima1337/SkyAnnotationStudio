@@ -198,6 +198,7 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 
 - Changed the advanced debug probe into a post-run workflow: a debug run now writes a reusable cache, and `Probe saved cache` can inspect entered source-image pixel coordinates after the script has been closed and reopened.
 - Added debug-cache records for projected candidates, filtering/deduplication, crop validation, validation-fill recovery, visibility filtering, final spatial selection, and rendered output, so missed visible objects can be diagnosed without rerunning SIMBAD.
+- Expanded crop-validation probe diagnostics to name the accepted object that blocked a rejected candidate, including duplicate distance and overlap ratio, instead of reporting only a generic duplicate/overlap rejection.
 - Guarded experimental SIMBAD-size crops against aggregate/group-like objects such as pairs, groups, clusters, HDC/LDC/CGB entries, and `GP` catalogue objects so one catalogue aggregate cannot create an oversized overview box or preview tile.
 - Added caps for oversized SIMBAD-derived crops by catalogue class, preserving generous padding for real large galaxies and the main target while preventing generic/fallback catalogue entries from dominating the final composite.
 - Added log summaries when SIMBAD-size crops are capped or ignored by these guards.
