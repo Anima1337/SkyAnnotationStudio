@@ -78,7 +78,7 @@ For most images, the defaults are a good starting point.
 | `Experimental SIMBAD size crops` | Advanced control. Uses SIMBAD galaxy major/minor axis values, where available, to enlarge crops for physically large or elongated galaxies. Enabled by default, but experimental because catalogue dimensions are incomplete and heterogeneous. |
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
-| `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. |
+| `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. Very high object counts may compact the final grid tiles to fit the overview width without downscaling text. |
 | `Max rows` | Maximum number of preview objects kept after filtering, up to 25,000. This is a cap, not a target: if fewer objects survive catalogue and visibility filtering, the script keeps the valid set instead of inventing extra entries. With Spatial balancing and `Fill validation gaps` enabled, unused capacity after strict crop/duplicate validation is refilled from remaining candidates. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
@@ -200,6 +200,7 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 - Added recognition for `PGC` identifiers and uses them as normal low-priority galaxy catalogue candidates when present in SIMBAD aliases.
 - Added advanced `Fill validation gaps`, enabled by default, so Spatially Balanced mode can refill unused `Max rows` capacity from candidates rejected only by the strict duplicate/overlap crop pass.
 - Raised the `Max rows` control ceiling from 5,000 to 25,000 and expanded the SIMBAD working-set cap for high-row Spatially Balanced runs.
+- Rendered large preview grids directly at final composite width instead of scaling the completed grid bitmap, reducing pixelated high-row labels and avoiding oversized intermediate grid bitmaps.
 - Reworked final spatial selection to guarantee occupied-region coverage first, then fill remaining `Max rows` capacity with deterministic round-robin selection across image cells.
 - Kept Classic mode on the original single-cone/catalogue-priority path while applying the new tiled query and coverage-first selection only when `Spatial balancing` is enabled.
 - Improved crop validation in Spatially Balanced mode by clamping edge-crossing crops safely inside the image instead of rejecting useful edge-near galaxies.
