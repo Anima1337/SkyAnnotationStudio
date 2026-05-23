@@ -194,6 +194,12 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
 
+### 1.3.6
+
+- Reissued the current debug-cache, crop-blocker, and SIMBAD-size-crop fixes under a fresh package filename to avoid raw GitHub/PixInsight cache checksum conflicts from rebuilding `1.3.5` in place.
+- Prioritised galaxy-looking SIMBAD and known-galaxy candidates over star-like Gaia/SAI/FIRST dots during candidate ranking and duplicate crop validation.
+- Reduced Gaia/SAI default preview crop size so stellar-looking catalogue points do not reserve oversized boxes or suppress nearby visible galaxies.
+
 ### 1.3.5
 
 - Changed the advanced debug probe into a post-run workflow: a debug run now writes a reusable cache, and `Probe saved cache` can inspect entered source-image pixel coordinates after the script has been closed and reopened.
