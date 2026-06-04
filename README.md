@@ -194,6 +194,27 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 
 Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
 
+### 1.3.8
+
+- Fixed startup crashes from legacy or malformed Boolean settings/preset values by normalising all saved configuration values before UI controls are updated.
+- Reworked crop validation to use an indexed spatial-neighbour lookup for overlap checks instead of repeatedly scanning every accepted crop.
+- Reworked galaxy-priority duplicate replacement to inspect nearby accepted boxes only, preserving the large-galaxy-over-dot behaviour without the high-row runtime regression seen in `1.3.7`.
+- Added a crop-validation performance log line for large candidate pools so dense-field runs show how long the indexed validation step took.
+- Added optional preview-grid redshift labels, drawing `z=...` below patch object names when SIMBAD provides a redshift.
+- Added the installed script version to the dialog title for easier bug reports.
+- Made built-in presets read-only, so saving cannot permanently override shipped presets.
+- Added custom preset deletion and a separate `Reset presets` action for clearing custom presets while leaving `Reset to defaults` focused on processing parameters.
+
+### 1.3.7
+
+- Added an advanced `Prefer galaxies over dots` setting, enabled by default, so galaxy-looking SIMBAD/known-galaxy candidates outrank star-like Gaia/SAI/FIRST points during ranking, crop validation, and duplicate replacement.
+- Added smart duplicate replacement: when a better galaxy candidate overlaps a weaker star-like or survey-only crop, the weaker accepted crop can be replaced instead of suppressing the visible galaxy.
+- Added a `Quality tiers` sort mode and new presets for cluster fields, wide-field discovery, clean posters, and dense scientific maps.
+- Added optional SIMBAD row caching for repeated tuning runs on the same solved image and query settings.
+- Added optional debug overlay rendering for missed-object probe runs, plus CSV and HTML missed-object reports that list rejected candidates, stages, visibility scores, blockers, and object quality tiers.
+- Added an overview label scale control and collision-aware overview label placement for moderate object counts, reducing label overlaps without changing dense-map performance.
+- Kept the existing post-run `Probe saved cache` workflow intact while adding more exported context for diagnosing why visible candidates were not annotated.
+
 ### 1.3.6
 
 - Reissued the current debug-cache, crop-blocker, and SIMBAD-size-crop fixes under a fresh package filename to avoid raw GitHub/PixInsight cache checksum conflicts from rebuilding `1.3.5` in place.
