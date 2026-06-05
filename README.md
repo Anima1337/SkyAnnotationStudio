@@ -44,7 +44,7 @@ After a successful run, Sky Annotation Studio creates three PixInsight image win
 - `SkyAnnotGrid`: a grid of cropped object previews.
 - `SkyAnnotFinal`: the overview and preview grid combined into one final image.
 
-You can also export the detected object list as CSV.
+You can also export the detected object list as CSV or an HTML report.
 
 ## Basic Usage
 
@@ -67,7 +67,10 @@ For most images, the defaults are a good starting point.
 | `Main object` | Your primary target, for example `M81`. This object is sorted first and receives the largest crop. |
 | `Title` | Text shown on the annotated overview image. |
 | `Catalogue filters` | Controls which catalogue/type prefixes are kept. Remove `SDSS` or `Gaia` if you want fewer very faint candidates. |
-| `Preset` | Applies or saves reusable processing settings such as `Galaxy field`, `Widefield`, `Messier target`, `Deep field`, `Messier showcase`, `NGC/IC showcase`, `Deep survey`, and `Minimal clean labels`. Type a new name before saving to create a custom preset. |
+| `Preset` | Applies reusable processing settings such as `Galaxy field`, `Widefield`, `Messier target`, `Deep field`, `Messier showcase`, `NGC/IC showcase`, `Deep survey`, and `Minimal clean labels`. Built-in presets are read-only. Type a new name before saving to create a custom preset. |
+| `Save preset` | Saves the current settings as a custom preset. Built-in preset names cannot be overwritten; enter a new preset name first. |
+| `Delete preset` | Deletes the selected custom preset. Built-in presets cannot be deleted. |
+| `Reset presets` | Removes all custom presets and restores the built-in preset list. This is separate from `Reset to defaults`, which only resets the current processing parameters. |
 | `Label mode` | Chooses whether labels show numbers, object IDs, or both. |
 | `Label length` | Chooses short, medium, or full object names below preview tiles. `Medium` keeps the classic compact labels. |
 | `Preview label alignment` | Chooses whether preview-grid numbers and object names are drawn left-aligned or centred below each crop. |
@@ -79,7 +82,7 @@ For most images, the defaults are a good starting point.
 | `Box size` | Base crop size in source pixels. Increase it to zoom out object previews. |
 | `Patch scale %` | Global crop scale. Lower values zoom in, higher values zoom out. |
 | `Preview patch` | Rendered tile size in the preview grid. This affects grid resolution, not the selected sky area. Very high object counts may compact the final grid tiles to fit the overview width without downscaling text; long names are auto-truncated and reported in the log. |
-| `Max rows` | Maximum number of preview objects kept after filtering, up to 25,000. This is a cap, not a target: if fewer objects survive catalogue and visibility filtering, the script keeps the valid set instead of inventing extra entries. With Spatial balancing and `Fill validation gaps` enabled, unused capacity after strict crop/duplicate validation is refilled from remaining candidates. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
+| `Max rows` | Maximum number of preview objects kept after filtering, up to 25,000. This is a cap, not a guaranteed target. For large values, the script first uses the strict SIMBAD galaxy pool; if that pool is smaller than the requested high-row target, it performs a bounded Deep SIMBAD candidate fill for additional non-stellar galaxy-catalogue identifiers. With Spatial balancing and `Fill validation gaps` enabled, unused capacity after strict crop/duplicate validation is refilled from remaining candidates. Higher values go deeper, but can include more faint or ambiguous objects and create very large final images. |
 | `Sort by` | Controls final preview order. Use `Visible size` for showcase-style output, `Image contrast` for the clearest crops first, `Distance from centre` for centre-first browsing, `Name` for alphabetical ordering, `Redshift` for approximate farthest-to-nearest depth ordering when SIMBAD redshift is available, or `Object class / colour` to group the grid by the dominant colour legend class. |
 | `Visibility filter` | Controls how aggressively low-contrast, nearly blank preview crops are removed. `Balanced` is the recommended default. |
 | `Output mode` | Quick presentation style. `Scientific` keeps dense numeric+ID annotations, `Showcase` balances presentation and discovery, `Poster` favours cleaner output with fewer objects, and `Discovery Map` keeps many small candidates for inspection. |
@@ -87,7 +90,15 @@ For most images, the defaults are a good starting point.
 | `Highlight showcase objects` | Draws stronger boxes/labels for the first five output objects. |
 | `Colour-code object classes` | Uses different annotation colours for object families and adds a legend to the final image. Yellow is the main target, orange is Messier/NGC/IC, purple is quasar/AGN-like, green is Gaia/stellar catalogue, and deep blue is other galaxy/survey objects. |
 | `Show advanced controls` | Reveals spatial balancing, validation fill, experimental SIMBAD size crops, debug probe, manual keep/remove, auto-review scrolling, CSV/HTML report export, redshift, auto-title controls, and the log toggle. |
+| `Prefer galaxies over dots` | Advanced control. Gives larger galaxy-looking SIMBAD and known-galaxy candidates priority over small star-like survey dots during ranking, crop validation, and duplicate replacement. Enabled by default. |
+| `Cache SIMBAD` | Advanced control. Reuses recent SIMBAD query results for the same solved image and query settings, which speeds up repeated tuning runs. The cache key changes when relevant query settings change. |
+| `Debug overlay` | Advanced diagnostic. Creates an extra overlay window showing candidates by pipeline stage when debug diagnostics are enabled. |
+| `Avoid overview label overlaps` | Advanced control. Tries to move overview labels away from nearby labels and boxes for moderate object counts. Dense scientific maps still prioritise complete annotations over perfect label spacing. |
+| `Auto title` | Advanced control. Automatically derives the output title from the main object and selected output mode before each run. |
+| `Include redshift` | Advanced control. Includes SIMBAD redshift values in CSV/HTML exports and top-object notes when available. |
+| `Patch redshift labels` | Advanced control. Draws `z=...` under preview-grid object names when SIMBAD provides a redshift. This is optional so dense grids can stay cleaner. |
 | `Debug probe` | Advanced diagnostic. Enter source-image pixel pairs such as `8284,166; 4740,1675` to log nearby SIMBAD candidates and the pipeline stage where they were kept or removed. |
+| `Probe saved cache` | Advanced diagnostic. After a debug run writes a probe cache, close the script, inspect the generated image, reopen the script, enter source-image pixel coordinates, and probe the saved cache without rerunning SIMBAD. |
 | `Show log` | Advanced control. Shows or hides the detailed run log in the script dialog. The PixInsight Process Console still receives the same messages either way. |
 | `Reset to defaults` | Restores the default settings. |
 
@@ -150,8 +161,12 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 - If labels clutter the overview, use `Numbers` label mode.
 - Save your favourite processing setup into one of the preset slots when a workflow feels right.
 - Type a new preset name before clicking `Save preset` to create a custom setup instead of overwriting a built-in slot.
+- Use `Delete preset` to remove one custom preset, or `Reset presets` to clear all custom presets and return to the built-in preset list.
 - Leave advanced `Spatial balancing` enabled for wide fields or crowded survey frames where one dense area would otherwise dominate the output.
 - Use advanced `Experimental SIMBAD size crops` when large or elongated galaxies are being cropped too tightly.
+- Keep advanced `Prefer galaxies over dots` enabled when small Gaia/SAI/FIRST-style points are suppressing larger visible galaxies nearby.
+- Enable `Cache SIMBAD` when you are repeatedly tuning the same solved image. Disable it when you explicitly want a fresh SIMBAD query.
+- Enable `Patch redshift labels` when a depth-style preview grid is useful, especially with `Sort by > Redshift`.
 - Use `Top 5 object notes` for educational/shareable outputs, but leave it off for cleaner pure annotation plates.
 - Use advanced manual curation when the automatic filters leave a few false positives that only a human eye can judge.
 - Use `Label length > Full` when preparing outputs where complete object names matter more than compact spacing.
@@ -172,6 +187,8 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 ## How It Works
 
 Sky Annotation Studio reads the astrometric solution from your image, queries SIMBAD for objects in the field, filters for galaxy-like objects, removes many duplicate aliases, and projects the catalogue coordinates back onto your image.
+
+For normal runs, the SIMBAD query uses the strict selected object family, for example galaxy-type SIMBAD objects for `Galaxies only`. For high-row dense-field runs, if the strict galaxy pool is smaller than a large `Max rows` request, the script runs a bounded Deep SIMBAD candidate fill. This second pass searches additional non-stellar galaxy-catalogue identifiers such as LEDA, PGC, 2MASX, SDSS, GMP, GP, and common Coma literature catalogues, then merges them by SIMBAD object ID before the normal local filters run.
 
 It then creates crop boxes, removes very low-contrast preview crops, and renders the final annotated overview and preview grid.
 
@@ -200,6 +217,7 @@ Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is 
 - Reworked crop validation to use an indexed spatial-neighbour lookup for overlap checks instead of repeatedly scanning every accepted crop.
 - Reworked galaxy-priority duplicate replacement to inspect nearby accepted boxes only, preserving the large-galaxy-over-dot behaviour without the high-row runtime regression seen in `1.3.7`.
 - Added a crop-validation performance log line for large candidate pools so dense-field runs show how long the indexed validation step took.
+- Added a high-row Deep SIMBAD candidate fill: when the strict galaxy query returns fewer candidates than a large `Max rows` target, the script performs a bounded second spatial query for non-stellar galaxy-catalogue identifiers such as LEDA/PGC/2MASX/SDSS/GMP and common Coma literature catalogues.
 - Added optional preview-grid redshift labels, drawing `z=...` below patch object names when SIMBAD provides a redshift.
 - Added the installed script version to the dialog title for easier bug reports.
 - Made built-in presets read-only, so saving cannot permanently override shipped presets.
