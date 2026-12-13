@@ -6,9 +6,9 @@ It queries SIMBAD for objects in your image, draws an annotated overview, create
 
 ## Downloads
 
-[Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
+[Download 1.4.0](SkyAnnotationStudio-1.4.0.zip) · [Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
 
-**The signed PixInsight update channel still serves 1.3.8.** The ZIP downloads above are available separately while signing is pending. The instructions below describe version 1.3.9.
+**The signed PixInsight update channel still serves 1.3.8.** The ZIP downloads above are available separately while signing is pending. The instructions below describe version 1.4.0.
 
 For a manual test on PixInsight 1.9.6 build 1723, extract the ZIP to a separate folder. Open **Script > Execute Script File** and select `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js` inside that folder. Keep the directory structure intact. Older installations that rely on the relative AdP include require the standard installation layout.
 
@@ -53,6 +53,10 @@ For an active image, the solution is an undoable change in the open window. For 
 ### SIMBAD queries
 
 Sky Annotation Studio first queries [SIMBAD in Strasbourg](https://simbad.cds.unistra.fr/simbad/sim-tap/). On connection failure, HTTP 404, 408 or 5xx, it restarts the entire lookup once using the [CfA Harvard SIMBAD TAP mirror](https://simbad.cfa.harvard.edu/simbad/sim-tap/) listed in the [CDS service notice](https://cds.unistra.fr/). The notice dated 7 December 2026 lists data ingested through 14 October 2026 for this mirror. The log names the server. A valid empty result, cancellation or HTTP 429 stops the lookup without switching servers. Objects and aliases are always fetched from the same server in a run. Queries send sky coordinates and object identifiers. The image stays local. Existing cached results can still be reused for seven days.
+
+### Following a run
+
+The status line beside **Query and Annotate** shows the processing stage, the SIMBAD server and the current tile or alias batch. Stages vary in duration. When processing finishes, the status line shows the object count and elapsed time. Run, Reset and Close become available again.
 
 ## What The Script Creates
 
@@ -228,6 +232,15 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 ## Changelog
 
 See [CHANGELOG.txt](CHANGELOG.txt) for dates and SHA-256 checksums.
+
+### 1.4.0
+
+13 December 2026
+
+- Follow six processing stages from image selection and plate solving to the final composite. See the active SIMBAD server, tile number and alias batch during a query.
+- Show the object count and elapsed time on completion, or a status message if processing stops.
+- Prevent a second run, reset or dialog closure during processing. Restore the controls when the run finishes or fails.
+- Keep existing settings, presets, CSV and HTML formats. This version includes the changes in 1.3.9.
 
 ### 1.3.9
 
