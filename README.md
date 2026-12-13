@@ -8,8 +8,6 @@ It queries SIMBAD for objects in your image, draws an annotated overview, create
 
 [Download 1.4.0](SkyAnnotationStudio-1.4.0.zip) · [Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
 
-**The signed PixInsight update channel serves 1.3.9.** Version 1.4.0 is also available as a ZIP. The instructions below describe version 1.4.0.
-
 For a manual test on PixInsight 1.9.6 build 1723, extract the ZIP to a separate folder. Open **Script > Execute Script File** and select `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js` inside that folder. Keep the directory structure intact. Older installations that rely on the relative AdP include require the standard installation layout.
 
 ## Installation
