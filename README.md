@@ -1,8 +1,16 @@
 # Sky Annotation Studio
 
-Sky Annotation Studio is a PixInsight script that helps you find and present galaxies and other deep-sky objects in your solved astrophotography images.
+Sky Annotation Studio is a PixInsight script that helps you find and present galaxies and other deep-sky objects in your astrophotography images.
 
 It queries SIMBAD for objects in your image, draws an annotated overview, creates close-up preview crops, and combines everything into a final presentation image directly inside PixInsight.
+
+## Downloads
+
+[Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
+
+**The signed PixInsight update channel still serves 1.3.8.** The ZIP downloads above are available separately while signing is pending. The instructions below describe version 1.3.9.
+
+For a manual test on PixInsight 1.9.6 build 1723, extract the ZIP to a separate folder. Open **Script > Execute Script File** and select `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js` inside that folder. Keep the directory structure intact. Older installations that rely on the relative AdP include require the standard installation layout.
 
 ## Installation
 
@@ -30,11 +38,21 @@ After installation, you can find the script in PixInsight's script menu as `Sky 
 
 You need:
 
-- PixInsight.
-- A solved FITS, FIT, or XISF image with valid astrometric/WCS metadata.
+- PixInsight 1.9.4 or newer with the V8 JavaScript runtime. Builds before 1.9.6 also need the bundled AdP scripts in the standard installation layout.
+- A FITS, FIT or XISF image. Before PixInsight 1.9.6 build 1723 the image must already contain a valid astrometric solution (WCS).
 - Internet access for SIMBAD queries.
 
-The script does not plate-solve images by itself. If your image is not solved yet, solve it first in PixInsight.
+### Automatic plate solving
+
+Sky Annotation Studio uses the selected image's existing WCS unchanged. For an unsolved image on PixInsight 1.9.6 build 1723 or later, it calls the bundled ImageSolver library before querying SIMBAD. This was tested with ImageSolver 6.7.0 in PixInsight 1.9.6 build 1723 on Windows.
+
+ImageSolver needs approximate sky coordinates and image scale in the image metadata, or a configured Gaia astrometric index for a blind start. It chooses the reference catalogue automatically. Online reference star queries use the [CfA Harvard VizieR mirror](https://vizier.cfa.harvard.edu/). If the solver fails or is cancelled, annotation stops. Check the image metadata, star detections and catalogue access, or solve the image manually with Script > Astrometry > ImageSolver.
+
+For an active image, the solution is an undoable change in the open window. For a file chosen with Browse, the temporary window closes after processing. SAS never saves over the source file or switches to another open image.
+
+### SIMBAD queries
+
+Sky Annotation Studio first queries [SIMBAD in Strasbourg](https://simbad.cds.unistra.fr/simbad/sim-tap/). On connection failure, HTTP 404, 408 or 5xx, it restarts the entire lookup once using the [CfA Harvard SIMBAD TAP mirror](https://simbad.cfa.harvard.edu/simbad/sim-tap/) listed in the [CDS service notice](https://cds.unistra.fr/). The notice dated 7 December 2026 lists data ingested through 14 October 2026 for this mirror. The log names the server. A valid empty result, cancellation or HTTP 429 stops the lookup without switching servers. Objects and aliases are always fetched from the same server in a run. Queries send sky coordinates and object identifiers. The image stays local. Existing cached results can still be reused for seven days.
 
 ## What The Script Creates
 
@@ -48,7 +66,7 @@ You can also export the detected object list as CSV or an HTML report.
 
 ## Basic Usage
 
-1. Open a solved image in PixInsight.
+1. Open an image in PixInsight or choose a file in step 3.
 2. Start `Sky Annotation Studio`.
 3. Leave `Source` set to `Active image`, or choose a FITS/XISF file manually.
 4. Enter the main object, for example `M81`.
@@ -186,7 +204,7 @@ The run log can be hidden with `Show log` to keep the dialog compact. Each run s
 
 ## How It Works
 
-Sky Annotation Studio reads the astrometric solution from your image, queries SIMBAD for objects in the field, filters for galaxy-like objects, removes many duplicate aliases, and projects the catalogue coordinates back onto your image.
+Sky Annotation Studio reads or obtains the astrometric solution for your image, queries SIMBAD for objects in the field, filters for galaxy-like objects, removes many duplicate aliases, and projects the catalogue coordinates back onto your image.
 
 For normal runs, the SIMBAD query uses the strict selected object family, for example galaxy-type SIMBAD objects for `Galaxies only`. For high-row dense-field runs, if the strict galaxy pool is smaller than a large `Max rows` request, the script runs a bounded Deep SIMBAD candidate fill. This second pass searches additional non-stellar galaxy-catalogue identifiers such as LEDA, PGC, 2MASX, SDSS, GMP, GP, and common Coma literature catalogues, then merges them by SIMBAD object ID before the normal local filters run.
 
@@ -204,12 +222,23 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 - Very high `Max rows` values can still include faint or ambiguous objects.
 - The visibility filter is based on image contrast, so it cannot perfectly know whether an object is meaningful to you.
 - SIMBAD object dimensions are incomplete and heterogeneous, so experimental size-based crops are helpful but not guaranteed for every object.
-- The script needs a solved image. It does not run plate solving itself.
+- Automatic solving needs the bundled ImageSolver library and enough detectable stars. The main object name alone does not supply the initial coordinates.
 - Internet access is required for SIMBAD queries.
 
 ## Changelog
 
-Versioning note: Patch releases stop at `.9`. The next release after `1.0.9` is `1.1.0`, not `1.0.10`, so update repositories and file listings sort naturally.
+See [CHANGELOG.txt](CHANGELOG.txt) for dates and SHA-256 checksums.
+
+### 1.3.9
+
+13 December 2026
+
+- Reuse the image's existing WCS on PixInsight 1.9.6. For unsolved images, run the bundled ImageSolver on 1.9.6 build 1723 or later. A blind start requires a configured Gaia astrometric index.
+- Stop before annotation if solving fails or is cancelled. Report missing metadata, catalogue and alignment problems. The source file stays unchanged.
+- Restart an unavailable SIMBAD query once on the Harvard mirror, keeping objects and aliases together. Valid empty responses and cancelled queries do not trigger a retry.
+- Use current file selection APIs and keep the selected image as the target.
+- Reduce repeated catalogue matching. In a 5,000-row PixInsight benchmark the median grouping time fell from 59 ms to 34 ms. This measures grouping alone.
+- Set PixInsight 1.9.4 as the minimum for the V8 runtime. On builds before 1.9.6 build 1723, open an image with an existing WCS.
 
 ### 1.3.8
 

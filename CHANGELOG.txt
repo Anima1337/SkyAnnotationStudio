@@ -1,0 +1,15 @@
+Sky Annotation Studio
+
+1.3.9 | 13 December 2026
+
+- Reuse the image's existing WCS on PixInsight 1.9.6. For unsolved images, run the bundled ImageSolver on 1.9.6 build 1723 or later. A blind start requires a configured Gaia astrometric index.
+- Stop before annotation if solving fails or is cancelled. Report missing metadata, catalogue and alignment problems. The source file stays unchanged.
+- Restart an unavailable SIMBAD query once on the Harvard mirror, keeping objects and aliases together. Valid empty responses and cancelled queries do not trigger a retry.
+- Use current file selection APIs and keep the selected image as the target.
+- Reduce repeated catalogue matching. In a 5,000-row PixInsight benchmark the median grouping time fell from 59 ms to 34 ms. This measures grouping alone.
+- Set PixInsight 1.9.4 as the minimum for the V8 runtime. On builds before 1.9.6 build 1723, open an image with an existing WCS.
+
+SkyAnnotationStudio-1.3.9.zip
+SHA-256  78398e2a665c559f8dedf7a2405df4f4d50870bdfe070d2c57446802f83fa5de
+
+For earlier versions, see the changelog in README.md.
