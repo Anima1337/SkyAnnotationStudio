@@ -1,5 +1,14 @@
 Sky Annotation Studio
 
+1.4.1 | 15 December 2026
+
+- Try the IDIA SIMBAD mirror if Strasbourg and Harvard are unavailable. Prefer a working server for five minutes in the current dialog.
+- Retry one interrupted tile or alias request per lookup after a server has responded successfully. Keep the original query limits and discard partial results on a server switch.
+- Reject maintenance pages and unexpected table headers. If all servers fail, show the reason for each failure.
+
+SkyAnnotationStudio-1.4.1.zip
+SHA-256  daa7e343076d6723a050f3aad4dc600b41feb64a7545a8c1bd88769679b06d9b
+
 1.4.0 | 13 December 2026
 
 - Follow six processing stages from image selection and plate solving to the final composite. See the active SIMBAD server, tile number and alias batch during a query.

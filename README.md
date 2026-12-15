@@ -6,7 +6,7 @@ It queries SIMBAD for objects in your image, draws an annotated overview, create
 
 ## Downloads
 
-[Download 1.4.0](SkyAnnotationStudio-1.4.0.zip) · [Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
+[Download 1.4.1](SkyAnnotationStudio-1.4.1.zip) · [Download 1.4.0](SkyAnnotationStudio-1.4.0.zip) · [Download 1.3.9](SkyAnnotationStudio-1.3.9.zip) · [Changelog and SHA-256 checksums](CHANGELOG.txt)
 
 For a manual test on PixInsight 1.9.6 build 1723, extract the ZIP to a separate folder. Open **Script > Execute Script File** and select `src/scripts/SkyAnnotationStudio/SkyAnnotationStudio.js` inside that folder. Keep the directory structure intact. Older installations that rely on the relative AdP include require the standard installation layout.
 
@@ -50,7 +50,9 @@ For an active image, the solution is an undoable change in the open window. For 
 
 ### SIMBAD queries
 
-Sky Annotation Studio first queries [SIMBAD in Strasbourg](https://simbad.cds.unistra.fr/simbad/sim-tap/). On connection failure, HTTP 404, 408 or 5xx, it restarts the entire lookup once using the [CfA Harvard SIMBAD TAP mirror](https://simbad.cfa.harvard.edu/simbad/sim-tap/) listed in the [CDS service notice](https://cds.unistra.fr/). The notice dated 7 December 2026 lists data ingested through 14 October 2026 for this mirror. The log names the server. A valid empty result, cancellation or HTTP 429 stops the lookup without switching servers. Objects and aliases are always fetched from the same server in a run. Queries send sky coordinates and object identifiers. The image stays local. Existing cached results can still be reused for seven days.
+Sky Annotation Studio queries [SIMBAD in Strasbourg](https://simbad.cds.unistra.fr/simbad/sim-tap/). If the service is unavailable, SAS tries [CfA Harvard](https://simbad.cfa.harvard.edu/simbad/sim-tap/) and then [IDIA in South Africa](https://simbad.idia.ac.za/simbad/sim-tap/). Both mirrors are listed in the [CDS service notice](https://simbad.cds.unistra.fr/). Catalogue snapshots can differ. Each server switch restarts the entire lookup so that objects and aliases come from one snapshot. Within the same open dialog, SAS tries the last successful server first for five minutes after a lookup.
+
+A connection failure, HTTP 404, 408 or 5xx, or a missing table header can trigger a switch. Once per lookup, if a server has already returned a valid table, SAS retries an interrupted request on that server after a connection failure or HTTP 408, 502 or 504. The status line identifies the server and the log records each failure. A valid empty result, cancellation or HTTP 400, 403 or 429 never triggers a retry or server switch. Queries send sky coordinates and object identifiers. The image stays local. Existing cached results can still be reused for seven days.
 
 ### Following a run
 
@@ -230,6 +232,14 @@ The filtering is intentionally conservative. The script tries to remove obvious 
 ## Changelog
 
 See [CHANGELOG.txt](CHANGELOG.txt) for dates and SHA-256 checksums.
+
+### 1.4.1
+
+15 December 2026
+
+- Try the IDIA SIMBAD mirror if Strasbourg and Harvard are unavailable. Prefer a working server for five minutes in the current dialog.
+- Retry one interrupted tile or alias request per lookup after a server has responded successfully. Keep the original query limits and discard partial results on a server switch.
+- Reject maintenance pages and unexpected table headers. If all servers fail, show the reason for each failure.
 
 ### 1.4.0
 
